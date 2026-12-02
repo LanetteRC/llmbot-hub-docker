@@ -18,7 +18,12 @@ esac
 file="llmbot-hub-$VERSION-linux-$arch.tar.gz"
 url="https://github.com/LanetteRC/llmbot-hub-docker/releases/download/v$VERSION"
 
+# The download is removed at the end, and when a step fails too.
+trap 'rm -f "$file"' EXIT
+
 curl -fL --progress-bar -o "$file" "$url/$file"
-curl -fsSL "$url/SHA256SUMS" | grep " $file\$" | sha256sum -c -
+if ! curl -fsSL "$url/SHA256SUMS" | grep " $file\$" | sha256sum -c -; then
+	echo "The download does not match SHA256SUMS. Run the script again." >&2
+	exit 1
+fi
 docker load -i "$file"
-rm "$file"
