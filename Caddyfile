@@ -1,0 +1,4 @@
+# Caddy gets the certificate of the domain by itself.
+{$HUB_DOMAIN} {
+	reverse_proxy hub:8080
+}

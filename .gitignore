@@ -1,0 +1,5 @@
+# The settings of this server, with the password of the panel.
+.env
+
+# An image that load-image.sh is downloading.
+*.tar.gz
