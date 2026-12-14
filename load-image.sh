@@ -3,7 +3,7 @@
 # loads it into Docker as llmbot-hub:<version>.
 set -eu
 
-# The version here is the one docker-compose.yml starts.
+# The version here is the one docker-compose.yml and docker-compose.no-caddy.yml start.
 VERSION=1.0.0
 
 case "$(uname -m)" in

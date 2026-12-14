@@ -74,6 +74,35 @@ The panel's login is therefore not open to the internet.
 
 7. In the site's **Impostazioni**, check its **limits**: how many messages its visitors can send, how many tokens it may use in a month, how long its conversations are kept. A new site gets defaults; the monthly tokens have no limit until you set one.
 
+## With a reverse proxy already on the server
+
+When the server already has a web server that serves HTTPS, such as nginx or Apache, leave Caddy out: `docker-compose.no-caddy.yml` starts the hub alone, with the port of the sites on the server's loopback, `127.0.0.1:8080`. The steps above stay the same, with two differences:
+
+- Start with `docker compose -f docker-compose.no-caddy.yml up -d`, and use the same `-f` in every `docker compose` command, as in [Updating](#updating).
+- Configure the web server to forward the hub's domain (the `HUB_DOMAIN` of `.env`) to `http://127.0.0.1:8080`, over HTTPS. The domain is the hub's alone: the sites call its `/v1/…` addresses.
+
+Let the web server wait **at least 5 minutes** for an answer: one answer of the model can take that long, and nginx and Apache stop waiting after 60 seconds unless told otherwise.
+
+nginx, in the `server` block of the domain:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host $host;
+    proxy_read_timeout 300s;
+    proxy_send_timeout 300s;
+}
+```
+
+Apache, in the `VirtualHost` of the domain, with `mod_proxy` and `mod_proxy_http` enabled:
+
+```apache
+ProxyPass / http://127.0.0.1:8080/ timeout=300
+ProxyPassReverse / http://127.0.0.1:8080/
+```
+
+The two files use the same project and the same volume: going from one to the other keeps the data. Add `--remove-orphans` to the first `up` after leaving `docker-compose.yml`, to remove the Caddy container.
+
 ## Where things are
 
 - The data is in the volume `llmbot_data`, mounted at `/data` in the container: the database `hub.db`, and in `sites/` one file for each WordPress site, `<site id>.db`, with its rules and the copy of its content. A backup takes the whole folder. Deleting a site in the panel deletes its file.
