@@ -7,10 +7,18 @@ name: llmbot
 services:
   hub:
     # The version here is the one load-image.sh loads.
-    image: llmbot-hub:0.1.0
+    image: llmbot-hub:1.0.0
     # The image is not in a registry: load-image.sh puts it in Docker.
     pull_policy: never
     env_file: .env
+    environment:
+      # The address the sites call, shown in the panel for their plugins.
+      PUBLIC_URL: https://${HUB_DOMAIN}
+    ports:
+      # The panel, on this machine's loopback only: reach it through an SSH
+      # tunnel (see README.md). On the loopback, the firewall need not
+      # guard it: Docker bypasses the firewall for the ports it publishes.
+      - "127.0.0.1:8081:8081"
     volumes:
       - data:/data
     restart: unless-stopped

@@ -4,7 +4,7 @@
 set -eu
 
 # The version here is the one docker-compose.yml starts.
-VERSION=0.1.0
+VERSION=1.0.0
 
 case "$(uname -m)" in
 	x86_64 | amd64) arch=amd64 ;;
