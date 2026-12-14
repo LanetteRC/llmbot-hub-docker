@@ -16,7 +16,7 @@ cd llmbot-hub-docker-main
 cp env.example .env
 ```
 
-Nel file `.env` imposta `HUB_DOMAIN`, il dominio dell'hub, e `ADMIN_PASSWORD`, la password del pannello (almeno 12 caratteri). Poi:
+Nel file `.env` imposta `HUB_DOMAIN`, il dominio dell'hub, e `ADMIN_PASSWORD`, la password del pannello (almeno 12 caratteri). Se le porte 8080 o 8081 del server sono già occupate, imposta qui anche quelle da usare: vedi [Porte diverse](#porte-diverse). Poi:
 
 ```sh
 docker compose -f docker-compose.no-caddy.yml up -d
@@ -56,6 +56,21 @@ ssh -L 8081:127.0.0.1:8081 utente@server
 ```
 
 Con la connessione aperta, vai su `http://localhost:8081/admin/` e accedi con la password di `.env`. Aggiungi una chiave del modello (OpenAI o Anthropic), poi un sito: il pannello mostra l'indirizzo dell'hub e il token da inserire nel plugin del sito.
+
+## Porte diverse
+
+L'hub usa sul server la porta 8080 per i siti e la 8081 per il pannello, solo in locale. Se sono già occupate, scegline altre in `.env`, per esempio:
+
+```sh
+HUB_PORT=9080
+PANEL_PORT=9081
+```
+
+poi riavvia con `docker compose -f docker-compose.no-caddy.yml up -d`. Le impostazioni in `.env` restano anche dopo gli aggiornamenti.
+
+- Con `HUB_PORT`, metti la stessa porta nelle righe `ProxyPass` e `ProxyPassReverse` di Apache, al posto di 8080: nel file `/etc/apache2/sites-available/llmbot-hub.conf` e, dopo certbot, anche in `llmbot-hub-le-ssl.conf`. Poi `systemctl reload apache2`.
+- Con `PANEL_PORT`, cambia il secondo numero del tunnel: `ssh -L 8081:127.0.0.1:9081 utente@server`. Il pannello resta su `http://localhost:8081/admin/`.
+- Se è la porta 8081 del tuo computer a essere occupata, cambia il primo numero del tunnel: `ssh -L 9081:127.0.0.1:8081 utente@server`, e apri `http://localhost:9081/admin/`.
 
 ## Dati e aggiornamenti
 

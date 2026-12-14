@@ -81,6 +81,7 @@ The panel's login is therefore not open to the internet.
 When the server already has a web server that serves HTTPS, such as nginx or Apache, leave Caddy out: `docker-compose.no-caddy.yml` starts the hub alone, with the port of the sites on the server's loopback, `127.0.0.1:8080`. The steps above stay the same, with two differences:
 
 - Start with `docker compose -f docker-compose.no-caddy.yml up -d`, and use the same `-f` in every `docker compose` command, as in [Updating](#updating).
+- When the ports 8080 or 8081 of the server are taken, set others in `.env` with `HUB_PORT` and `PANEL_PORT`, and use them in the proxy and in the tunnel.
 - Configure the web server to forward the hub's domain (the `HUB_DOMAIN` of `.env`) to `http://127.0.0.1:8080`, over HTTPS. The domain is the hub's alone: the sites call its `/v1/…` addresses.
 
 Let the web server wait **at least 5 minutes** for an answer: one answer of the model can take that long, and nginx and Apache stop waiting after 60 seconds unless told otherwise.

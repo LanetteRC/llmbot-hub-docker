@@ -17,13 +17,15 @@ services:
     environment:
       # The address the sites call, shown in the panel for their plugins.
       PUBLIC_URL: https://${HUB_DOMAIN}
+    # The ports of this machine: 8080 and 8081, or HUB_PORT and PANEL_PORT in
+    # .env when those are taken. Inside the container they stay 8080 and 8081.
     ports:
       # The port of the sites, on the loopback only: the proxy reaches it
       # here, and the internet only through the proxy.
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${HUB_PORT:-8080}:8080"
       # The panel, on this machine's loopback only: reach it through an SSH
       # tunnel (see README.md).
-      - "127.0.0.1:8081:8081"
+      - "127.0.0.1:${PANEL_PORT:-8081}:8081"
     volumes:
       - data:/data
     restart: unless-stopped
