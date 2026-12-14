@@ -6,6 +6,8 @@ llmbot-hub is one server, with its panel, that gives a chatbot to many websites.
 
 Version **1.0.0**, for `amd64` (Intel and AMD) and `arm64` servers.
 
+In italiano: [INSTALLAZIONE.md](INSTALLAZIONE.md), l'installazione su un server con Apache.
+
 The hub runs with Docker, behind [Caddy](https://caddyserver.com), which serves it over HTTPS and gets the certificate by itself.
 
 The hub has two ports:
